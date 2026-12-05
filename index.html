@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080D16">
+  <title>VolumeFit | Controle de Treino</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebarMenu" style="display: none;">
+    <h2><span>V</span> VolumeFit</h2>
+    <p class="subtitulo">CONTROLE DE TREINO</p>
+    <nav>
+      <a href="#inicio">▦ Dashboard</a>
+      <a href="#registrar">＋ Registrar treino</a>
+      <a href="#historico">◷ Histórico</a>
+      <a href="#graficos">▥ Evolução</a>
+    </nav>
+    <p class="rodape">Treine com dados.<br>Progrida com consistência.</p>
+  </aside>
+
+  <main class="conteudo">
+
+    <!-- 🔐 PAINEL DE LOGIN / AUTENTICAÇÃO -->
+    <section class="painel" id="painelLogin" style="display: block;">
+      <p class="subtitulo">CONTA</p>
+      <h2>Acessar o VolumeFit</h2>
+      <p class="texto-suave">Entre com sua conta para sincronizar seus treinos na nuvem.</p>
+
+      <div class="campo">
+        <label for="inputEmail">E-mail</label>
+        <input type="email" id="inputEmail" placeholder="seu@email.com">
+      </div>
+
+      <div class="campo" style="margin-top: 15px;">
+        <label for="inputSenha">Senha</label>
+        <input type="password" id="inputSenha" placeholder="Sua senha segura">
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+        <button type="button" onclick="tentarLogar()" class="botao-editar" style="flex: 1;">Entrar</button>
+        <button type="button" onclick="tentarCadastrar()" class="botao-excluir" style="flex: 1;">Criar Conta</button>
+      </div>
+    </section>
+
+    <!-- Indicador de usuário logado -->
+    <div id="infoUsuario" style="padding: 10px; text-align: right; font-size: 14px; color: var(--texto-suave);"></div>
+    
+    <!-- 🔒 CONTEÚDO PRIVADO (Oculto até o login) -->
+    <div id="conteudoPrivado" style="display: none;">
+      <header id="inicio">
+        <div>
+          <p class="subtitulo">SEU DESEMPENHO</p>
+          <h1>Meu treino</h1>
+          <p class="texto-suave">Acompanhe sua evolução, série por série.</p>
+        </div>
+        <span class="status">● SEU PAINEL</span>
+      </header>
+
+      <section class="resumo">
+        <article class="cartao">
+          <p>Volume total</p>
+          <h2 id="volumeTotal">0 kg</h2>
+          <small>Na sessão atual</small>
+        </article>
+        <article class="cartao">
+          <p>Séries realizadas</p>
+          <h2 id="totalSeries">0</h2>
+          <small>Na sessão atual</small>
+        </article>
+        <article class="cartao">
+          <p>Exercícios</p>
+          <h2 id="totalExercicios">0</h2>
+          <small>Na sessão atual</small>
+        </article>
+      </section>
+
+      <section class="painel" id="registrar">
+        <div class="titulo-secao">
+          <div>
+            <p class="subtitulo">NOVA ATIVIDADE</p>
+            <h2>Registrar exercício</h2>
+          </div>
+        </div>
+
+        <form id="formTreino">
+          <label for="musculo">Grupo muscular</label>
+          <select id="musculo" required>
+            <option value="">Selecione o músculo</option>
+            <option>Peito</option>
+            <option>Costas</option>
+            <option>Ombros</option>
+            <option>Bíceps</option>
+            <option>Tríceps</option>
+            <option>Antebraços</option>
+            <option>Quadríceps</option>
+            <option>Posteriores</option>
+            <option>Glúteos</option>
+            <option>Panturrilhas</option>
+            <option>Abdômen</option>
+          </select>
+
+          <label for="exercicio">Nome do exercício</label>
+          <input
+            id="exercicio"
+            placeholder="Ex.: Supino reto"
+            maxlength="80"
+            required
+          >
+
+          <div class="titulo-secao">
+            <h3>Séries do exercício</h3>
+            <button type="button" id="adicionarSerie" class="botao-secundario">
+              + Adicionar série
+            </button>
+          </div>
+
+          <div id="listaSeries"></div>
+
+          <p class="dica">
+            Informe a carga em kg e as repetições de cada série.
+          </p>
+
+          <button class="botao" type="submit">
+            Salvar exercício
+          </button>
+        </form>
+      </section>
+
+      <section class="painel">
+        <div class="titulo-secao">
+          <div>
+            <p class="subtitulo">SESSÃO ATUAL</p>
+            <h2>Exercícios registrados</h2>
+          </div>
+          <button id="finalizarTreino" class="botao-secundario">
+            Finalizar treino
+          </button>
+        </div>
+        <div id="listaTreino" class="lista-vazia">
+          Seus exercícios aparecerão aqui.
+        </div>
+      </section>
+
+      <section class="painel">
+        <p class="subtitulo">DISTRIBUIÇÃO</p>
+        <h2>Volume por grupo muscular</h2>
+        <div id="volumeMuscular"></div>
+      </section>
+
+      <section class="painel" id="historicoExercicio">
+        <h2>📈 Evolução por exercício</h2>
+        <p>Consulte o histórico de carga, repetições e volume.</p>
+
+        <div class="campo">
+            <label for="buscarExercicio">Nome do exercício</label>
+            <input
+                type="text"
+                id="buscarExercicio"
+                placeholder="Ex.: Supino reto"
+                list="sugestoesExercicios"
+            >
+            <datalist id="sugestoesExercicios"></datalist>
+        </div>
+
+        <button type="button" id="btnBuscarExercicio">
+            Consultar evolução
+        </button>
+
+        <div id="resultadoHistoricoExercicio">
+            <p>Digite o nome de um exercício para consultar seu histórico.</p>
+        </div>
+      </section>
+
+      <section class="painel" id="historico">
+        <p class="subtitulo">SESSÕES ANTERIORES</p>
+        <h2>Histórico de treinos</h2>
+        <div id="listaHistorico" class="lista-vazia">
+          Seus treinos finalizados aparecerão aqui.
+        </div>
+        <div class="botoes-backup" style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" onclick="exportarBackupJSON()" class="botao-editar">📤 Exportar Backup</button>
+          <label class="botao-editar" style="cursor: pointer; display: inline-block; text-align: center; margin: 0;">
+            📥 Importar Backup
+            <input type="file" id="arquivoImportar" accept=".json" onchange="importarBackupJSON(event)" style="display: none;">
+          </label>
+        </div>
+      </section>
+
+      <section class="painel" id="graficos">
+        <p class="subtitulo">ACOMPANHAMENTO</p>
+        <h2>Evolução do volume</h2>
+        <p class="texto-suave">
+          Volume total das últimas sessões finalizadas.
+        </p>
+        <div id="grafico" class="grafico">
+          Finalize alguns treinos para visualizar sua evolução.
+        </div>
+      </section>
+
+      <footer>VolumeFit · Seus dados começam neste dispositivo.</footer>
+    </div>
+
+  </main>
+
+  <!-- Cronômetro de Descanso Flutuante -->
+  <div id="timerDescanso" class="timer-flutuante" style="display: none;">
+    <div class="timer-display">
+      <span>⏱ Descanso</span>
+      <strong id="tempoRestante">01:30</strong>
+    </div>
+    <div class="timer-botoes">
+      <button type="button" onclick="iniciarTimer(60)">1m</button>
+      <button type="button" onclick="iniciarTimer(90)">1m30</button>
+      <button type="button" onclick="iniciarTimer(120)">2m</button>
+      <button type="button" id="btnPausarTimer" onclick="pausarOuRetomarTimer()">⏸</button>
+      <button type="button" onclick="zerarTimer()" class="btn-zerar">✕</button>
+    </div>
+  </div>
+
+  <!-- Barra de Navegação Inferior para Celular -->
+  <nav class="barra-inferior-celular" id="barraInferiorMobile" style="display: none;">
+    <a href="#registrar" class="item-nav">
+      <span>🏋️‍♂️</span>
+      <span>Treino</span>
+    </a>
+    <a href="#inicio" class="item-nav">
+      <span>📊</span>
+      <span>Resumo</span>
+    </a>
+    <a href="#historico" class="item-nav">
+      <span>📜</span>
+      <span>Histórico</span>
+    </a>
+  </nav>
+
+  <!-- Biblioteca Oficial do Supabase (Carregada antes do seu script) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- O seu script principal -->
+  <script src="script.js"></script>
+</body>
+</html>
